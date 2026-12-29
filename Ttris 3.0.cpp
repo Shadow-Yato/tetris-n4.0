@@ -156,3 +156,35 @@ int main() {
     while (running) {
         bool changed = false;
         bool landed = false;
+
+        if (_kbhit()) {
+            int key = _getch();
+            changed = true;
+            if (key == 'a' || key == 'A') {
+                tryMove(field, current, -1, 0);
+            }
+            else if (key == 'd' || key == 'D') {
+                tryMove(field, current, 1, 0);
+            }
+            else if (key == 's' || key == 'S') {
+                tryMove(field, current, 0, 1);
+            }
+            else if (key == 'w' || key == 'W') {
+                tryRotate(field, current);
+            }
+            else if (key == ' ') {
+                while (tryMove(field, current, 0, 1)) {
+                }
+                landed = true;
+            }
+            else if (key == 'q' || key == 'Q') {
+                running = false;
+            }
+        }
+
+        auto now = std::chrono::steady_clock::now();
+        if (!landed && now - lastFall >= std::chrono::milliseconds(delayMs)) {
+            landed = !tryMove(field, current, 0, 1);
+            lastFall = now;
+            changed = true;
+        }
