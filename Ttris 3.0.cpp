@@ -188,3 +188,28 @@ int main() {
             lastFall = now;
             changed = true;
         }
+        if (landed) {
+            placePiece(field, current);
+            int removed = removeFullLines(field);
+            score += lineScore[removed];
+            if (removed > 0 && delayMs > 150) {
+                delayMs -= 30;
+            }
+            current = next;
+            next = createPiece(std::rand() % TYPES);
+            lastFall = now;
+            if (!fits(field, current)) {
+                running = false;
+            }
+        }
+
+        if (changed) {
+            draw(field, current, next, score);
+        }
+        Sleep(10);
+    }
+
+    std::cout << "Game over. Score: " << score << '\n';
+    std::system("pause");
+    return 0;
+}
