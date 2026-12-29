@@ -137,3 +137,22 @@ void draw(const std::vector<std::string>& field, const Piece& current,
     SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), start);
     std::cout << frame << std::flush;
 }
+int main() {
+    std::srand(static_cast<unsigned>(std::time(nullptr)));
+    std::system("cls");
+
+    std::vector<std::string> field(HEIGHT, std::string(WIDTH, EMPTY));
+    Piece current = createPiece(std::rand() % TYPES);
+    Piece next = createPiece(std::rand() % TYPES);
+
+    const int lineScore[CELLS + 1] = { 0, 100, 300, 500, 800 };
+    int score = 0;
+    int delayMs = 600;
+    bool running = true;
+    auto lastFall = std::chrono::steady_clock::now();
+
+    draw(field, current, next, score);
+
+    while (running) {
+        bool changed = false;
+        bool landed = false;
