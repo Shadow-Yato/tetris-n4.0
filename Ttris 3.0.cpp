@@ -38,3 +38,38 @@ Piece createPiece(int type) {
     };
     return shapes[type];
 }
+bool fits(const std::vector<std::string>& field, const Piece& piece) {
+    for (int i = 0; i < CELLS; ++i) {
+        int x = piece.x + piece.cells[i].x;
+        int y = piece.y + piece.cells[i].y;
+        if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) {
+            return false;
+        }
+        if (field[y][x] != EMPTY) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool tryMove(const std::vector<std::string>& field, Piece& piece, int dx, int dy) {
+    Piece moved = piece;
+    moved.x += dx;
+    moved.y += dy;
+    if (!fits(field, moved)) {
+        return false;
+    }
+    piece = moved;
+    return true;
+}
+
+void tryRotate(const std::vector<std::string>& field, Piece& piece) {
+    Piece turned = piece;
+    for (int i = 0; i < CELLS; ++i) {
+        turned.cells[i].x = piece.size - 1 - piece.cells[i].y;
+        turned.cells[i].y = piece.cells[i].x;
+    }
+    if (fits(field, turned)) {
+        piece = turned;
+    }
+}
