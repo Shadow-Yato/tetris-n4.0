@@ -7,12 +7,13 @@
 #include <vector>
 #include <windows.h>
 
-constexpr int WIDTH = 10;
-constexpr int HEIGHT = 18;
-constexpr int TYPES = 7;
-constexpr int CELLS = 4;
-constexpr char EMPTY = '.';
-constexpr char BLOCK = '#';
+const int WIDTH = 20;
+const int HEIGHT = 18;
+const int TYPES = 8;
+const int MAX_CELLS = 5;
+const int SIDE = 4;
+const char EMPTY = '.';
+const char BLOCK = '#';
 
 struct Cell {
   int x;
@@ -20,27 +21,29 @@ struct Cell {
 };
 
 struct Piece {
-  Cell cells[CELLS];
-  int size;  // сторона квадрата, внутри которого крутится фигура
+  Cell cells[MAX_CELLS];
+  int count;
+  int size;
   int x;
   int y;
 };
 
 Piece createPiece(int type) {
   const Piece shapes[TYPES] = {
-    { { { 0, 1 },{ 1, 1 },{ 2, 1 },{ 3, 1 } }, 4, 3, 0 },  // I
-    { { { 0, 0 },{ 1, 0 },{ 0, 1 },{ 1, 1 } }, 2, 4, 0 },  // O
-    { { { 1, 0 },{ 0, 1 },{ 1, 1 },{ 2, 1 } }, 3, 3, 0 },  // T
-    { { { 1, 0 },{ 2, 0 },{ 0, 1 },{ 1, 1 } }, 3, 3, 0 },  // S
-    { { { 0, 0 },{ 1, 0 },{ 1, 1 },{ 2, 1 } }, 3, 3, 0 },  // Z
-    { { { 0, 0 },{ 0, 1 },{ 1, 1 },{ 2, 1 } }, 3, 3, 0 },  // J
-    { { { 2, 0 },{ 0, 1 },{ 1, 1 },{ 2, 1 } }, 3, 3, 0 }   // Г (L)
+    { { { 0, 1 },{ 1, 1 },{ 2, 1 },{ 3, 1 } }, 4, 4, 3, 0 },  // I
+    { { { 0, 0 },{ 1, 0 },{ 0, 1 },{ 1, 1 } }, 4, 2, 4, 0 },  // O
+    { { { 1, 0 },{ 0, 1 },{ 1, 1 },{ 2, 1 } }, 4, 3, 3, 0 },  // T
+    { { { 1, 0 },{ 2, 0 },{ 0, 1 },{ 1, 1 } }, 4, 3, 3, 0 },  // S
+    { { { 0, 0 },{ 1, 0 },{ 1, 1 },{ 2, 1 } }, 4, 3, 3, 0 },  // Z
+    { { { 0, 0 },{ 0, 1 },{ 1, 1 },{ 2, 1 } }, 4, 3, 3, 0 },  // J
+    { { { 2, 0 },{ 0, 1 },{ 1, 1 },{ 2, 1 } }, 4, 3, 3, 0 },  // Г (L)
+    { { { 1, 0 },{ 0, 1 },{ 1, 1 },{ 2, 1 },{ 1, 2 } }, 5, 3, 3, 0 }  // плюс
   };
   return shapes[type];
 }
 
 bool fits(const std::vector<std::string>& field, const Piece& piece) {
-  for (int i = 0; i < CELLS; ++i) {
+  for (int i = 0; i < piece.count; ++i) {
     int x = piece.x + piece.cells[i].x;
     int y = piece.y + piece.cells[i].y;
     if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) {
@@ -66,7 +69,7 @@ bool tryMove(const std::vector<std::string>& field, Piece& piece, int dx, int dy
 
 void tryRotate(const std::vector<std::string>& field, Piece& piece) {
   Piece turned = piece;
-  for (int i = 0; i < CELLS; ++i) {
+  for (int i = 0; i < piece.count; ++i) {
     turned.cells[i].x = piece.size - 1 - piece.cells[i].y;
     turned.cells[i].y = piece.cells[i].x;
   }
@@ -76,7 +79,7 @@ void tryRotate(const std::vector<std::string>& field, Piece& piece) {
 }
 
 void placePiece(std::vector<std::string>& field, const Piece& piece) {
-  for (int i = 0; i < CELLS; ++i) {
+  for (int i = 0; i < piece.count; ++i) {
     field[piece.y + piece.cells[i].y][piece.x + piece.cells[i].x] = BLOCK;
   }
 }
@@ -94,7 +97,7 @@ int removeFullLines(std::vector<std::string>& field) {
 }
 
 bool hasCell(const Piece& piece, int x, int y) {
-  for (int i = 0; i < CELLS; ++i) {
+  for (int i = 0; i < piece.count; ++i) {
     if (piece.cells[i].x == x && piece.cells[i].y == y) {
       return true;
     }
@@ -123,9 +126,9 @@ void draw(const std::vector<std::string>& field, const Piece& current,
     else if (y == 3) {
       frame += "  Next:";
     }
-    else if (y >= 4 && y < 4 + CELLS) {
+    else if (y >= 4 && y < 4 + SIDE) {
       frame += "  ";
-      for (int x = 0; x < CELLS; ++x) {
+      for (int x = 0; x < SIDE; ++x) {
         frame += hasCell(next, x, y - 4) ? BLOCK : ' ';
       }
     }
@@ -148,7 +151,7 @@ int main() {
   Piece current = createPiece(std::rand() % TYPES);
   Piece next = createPiece(std::rand() % TYPES);
 
-  const int lineScore[CELLS + 1] = { 0, 100, 300, 500, 800 };
+  const int lineScore[SIDE + 1] = { 0, 100, 300, 500, 800 };
   int score = 0;
   int delayMs = 600;
   bool running = true;
