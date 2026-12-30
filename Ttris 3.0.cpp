@@ -7,12 +7,12 @@
 #include <vector>
 #include <windows.h>
 
-int WIDTH = 10;
-int HEIGHT = 18;
-int TYPES = 7;
-int CELLS = 4;
-char EMPTY = '.';
-char BLOCK = '#';
+constexpr int WIDTH = 10;
+constexpr int HEIGHT = 18;
+constexpr int TYPES = 7;
+constexpr int CELLS = 4;
+constexpr char EMPTY = '.';
+constexpr char BLOCK = '#';
 
 struct Cell {
   int x;
